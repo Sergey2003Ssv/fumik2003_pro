@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Визитка — Новогодняя ёлка в AR</title>
+  <!-- A-Frame 1.6.0 + MindAR 1.2.5 с CDN -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <script>
+    // Компонент "снег": маленькие белые сферы падают сверху вниз
+    AFRAME.registerComponent('snow', {
+      init: function () {
+        for (let i = 0; i < 80; i++) {
+          const flake = document.createElement('a-sphere');
+          const r = 0.003 + Math.random() * 0.005;
+          const x = (Math.random() - 0.5) * 0.5;      // ширина области падения
+          const z = Math.random() * 0.25;             // над визиткой
+          flake.setAttribute('radius', r);
+          flake.setAttribute('color', '#ffffff');
+          flake.setAttribute('material', 'shader: flat; transparent: true; opacity: 0.9');
+          flake.setAttribute('position', { x: x, y: Math.random() * 0.4, z: z });
+          const dur = 2500 + Math.random() * 3000;    // своя скорость у каждой
+          flake.setAttribute('animation',
+            `property: position; from: ${x} 0.42 ${z}; to: ${x} 0 ${z};` +
+            `dur: ${dur}; loop: true; easing: linear`);
+          this.el.appendChild(flake);
+        }
+      }
+    });
+  </script>
+</head>
+<body style="margin: 0">
+  <a-scene mindar-image="imageTargetSrc: ./card.mind;" color-space="sRGB"
+           vr-mode-ui="enabled: false"
+           device-orientation-permission-ui="enabled: false">
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!-- Всё внутри этой сущности появляется при наведении на визитку -->
+    <a-entity mindar-image-target="targetIndex: 0">
+
+      <!-- Ёлка -->
+      <a-entity position="0 0 0.05">
+        <!-- ствол -->
+        <a-cylinder color="#6b4226" radius="0.015" height="0.06" position="0 0.03 0"></a-cylinder>
+        <!-- три яруса кроны -->
+        <a-cone color="#1f7a3d" radius-bottom="0.09" radius-top="0.005" height="0.10" position="0 0.09 0"></a-cone>
+        <a-cone color="#27924a" radius-bottom="0.07" radius-top="0.004" height="0.08" position="0 0.15 0"></a-cone>
+        <a-cone color="#34a853" radius-bottom="0.05" radius-top="0.003" height="0.07" position="0 0.20 0"></a-cone>
+        <!-- звезда на макушке, мягко пульсирует -->
+        <a-sphere color="#ffd700" radius="0.012" position="0 0.25 0"
+                  animation="property: scale; from: 1 1 1; to: 1.3 1.3 1.3; dir: alternate; loop: true; dur: 600"></a-sphere>
+        <!-- шарики-гирлянда -->
+        <a-sphere color="#ff3b30" radius="0.008" position="0.045 0.11 0.03"></a-sphere>
+        <a-sphere color="#3aa8ff" radius="0.008" position="-0.04 0.14 0.025"></a-sphere>
+        <a-sphere color="#ffcc00" radius="0.008" position="0.03 0.19 0.02"></a-sphere>
+        <a-sphere color="#e04fd0" radius="0.008" position="-0.025 0.08 0.03"></a-sphere>
+      </a-entity>
+
+      <!-- Снег поверх всей сцены -->
+      <a-entity snow></a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
